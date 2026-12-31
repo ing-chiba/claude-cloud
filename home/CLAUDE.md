@@ -60,4 +60,6 @@
 
 - テストやビルドの長い出力は、失敗した所と末尾だけを読む
 - stage するのは自分の変更だけにする
-- リポジトリ内の検査は `dev <コマンド>` で実行する。GitHub の操作には `gh api` を使う
+- PHP、Node、DB はリポジトリの compose で動かし、環境には何も入れない。compose に無いものは、リポジトリが指定するバージョンの公式イメージを `docker run` で使う
+- Docker は `docker info` が失敗したら `setsid dockerd >/var/log/dockerd.log 2>&1 </dev/null &` で起動する
+- GitHub の操作には `gh api` を使う

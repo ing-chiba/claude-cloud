@@ -4,8 +4,8 @@ Claude と Codex のクラウド環境で共通に使う準備。
 
 | ファイル | 中身 |
 | --- | --- |
-| `setup.sh` | ルールとスキルを `~/.claude` に置き、PHP 8.5 と Node 24 で動かす `dev` コマンドを作る |
-| `codex.sh` | Codex 用。ルールを `~/.codex`、スキルを `~/.agents/skills` に置き、PHP 8.5 と `dev` コマンドを入れる |
+| `setup.sh` | ルールとスキルを `~/.claude` に置き、クラウドの証明書を全コンテナに渡す。PHP や Node は入れず、各リポジトリの compose で動かす |
+| `codex.sh` | Codex 用。管理者権限が無く Docker を使えないので、ルールを `~/.codex`、スキルを `~/.agents/skills` に置き、PHP 8.5 と `dev` コマンドを入れる |
 | `home/` | 配るルールとスキル。直接は直さず、手元の `~/.claude` を直して `./sync` で作り直す |
 
 ## Claude の Setup script

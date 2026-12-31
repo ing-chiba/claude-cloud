@@ -3,7 +3,7 @@
 set -euo pipefail
 src=$(cd "$(dirname "$0")" && pwd)
 mkdir -p ~/.codex ~/.agents/skills ~/.local/bin ~/.cache
-cp "$src/home/CLAUDE.md" ~/.codex/AGENTS.md
+{ grep -vE '^- (PHP、Node、DB は|Docker は)' "$src/home/CLAUDE.md"; echo '- リポジトリ内の検査は `dev <コマンド>` で実行する'; } > ~/.codex/AGENTS.md
 cp -R "$src/home/skills/." ~/.agents/skills/
 
 cat > ~/.local/bin/dev <<'CMD'
