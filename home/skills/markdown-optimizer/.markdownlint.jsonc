@@ -1,0 +1,22 @@
+{
+  // markdown-optimizer スキルの流儀に合わせた markdownlint 設定
+  "default": true,
+
+  // 行長制限なし(日本語では文字数制限が機能しない。減量は箇条書きルールで担保)
+  "MD013": false,
+
+  // <details><summary> 折りたたみはスキルが推奨する記法
+  "MD033": { "allowed_elements": ["details", "summary", "br"] },
+
+  // 「**リクエスト例**」等の太字ラベルを小見出し代わりに使うのは許容(examples/tutorial.md 参照)
+  "MD036": false,
+
+  // 文書タイトル(#)は省略可(SKILL.md「見本共通の型」: 見出しは ## から)
+  "MD041": false,
+
+  // 表の罫線は詰めた形(|------|)を許容
+  "MD060": false,
+
+  // 同名見出しは兄弟間のみ禁止(別セクション配下での再登場は許容)
+  "MD024": { "siblings_only": true }
+}

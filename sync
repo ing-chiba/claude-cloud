@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+import re
+import shutil
+import sys
+from pathlib import Path
+
+home = Path.home()
+source = home / ".claude"
+dest = Path(__file__).resolve().parent / "home"
+sections = {}
+for block in (source / "CLAUDE.md").read_text().split("## ")[1:]:
+    key, body = block.split("\n", 1)
+    sections[key] = body.strip()
+
+def select(key, *starts):
+    lines = sections[key].splitlines()
+    return "\n".join(next(line for line in lines if line.startswith(start)) for start in starts)
+
+use = "ユーザーの操作を減らす"
+ask = "先に聞くこと"
+sections[use] = (sections[use].split("\n\n")[0] + "\n\n" +
+    re.sub("。Slack、.*?。聞いてよい", "。聞いてよい", select(use, "- 質問する前に")) + "\n" +
+    select(use, "- 報告も同じ"))
+sections[ask] = sections[ask].split("\n- Slack で")[0].replace("Slack の bot の手順書、社内の道具、", "")
+sections["作業環境"] = "\n".join([
+    select("メインのチャットと子セッション", "- テストやビルド"),
+    "- " + select("作業環境", "- 同じリポジトリ").split("。")[1],
+    "- リポジトリ内の検査は `dev <コマンド>` で実行する。GitHub の操作には `gh api` を使う",
+])
+rules = "# 共通ルール\n\n" + "\n\n".join(
+    f"## {key}\n\n{sections[key]}" for key in
+    ["絶対に守る書き方", use, ask, "変更の方針", "コードを書くとき", "用語", "作業環境"]) + "\n"
+
+files = {"CLAUDE.md": rules}
+for name, extras in {
+    "artifact-ja": [],
+    "chakra-ui-builder": ["references/" + x + ".md" for x in ("theming", "charts", "component-decision-tree")],
+    "chakra-ui-refactor": [],
+    "markdown-optimizer": [".markdownlint.jsonc"],
+    "npm-update": [],
+    "stop-ai-slop-jp": ["LICENSE", "references/examples.md", "references/phrases.md", "references/structures.md"],
+}.items():
+    for item in ["SKILL.md", *extras]:
+        path = f"skills/{name}/{item}"
+        body = (source / path).read_text()
+        if path == "skills/markdown-optimizer/SKILL.md":
+            body = re.sub(r"## 見本\n.*?## 見本共通の型[^\n]*", "## 共通の型", body, flags=re.S)
+            body = re.sub(r"根拠が必要なときは references/.*\n\n", "", body)
+            body = body.replace("書く文書のタイプに近い見本を選び、その構造と密度を真似て出力する。", "")
+        files[path] = body
+
+for path, body in files.items():
+    if re.search(r"(?i)pbcopy|\borca\b|/Users/|company-vpn|backlog\.jp|\.co\.jp|AKIA[A-Z0-9]{16}|gh[pousr]_|github_pat_|xox[baprs]-|BEGIN .*PRIVATE KEY|sk-[a-zA-Z0-9]{20,}", body):
+        sys.exit(f"配布前に確認が必要: {path}")
+shutil.rmtree(dest, ignore_errors=True)
+for path, body in files.items():
+    target = dest / path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(body)
