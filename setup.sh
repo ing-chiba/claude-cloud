@@ -31,7 +31,8 @@ elif [[ $cmd =~ ^(create|run)$ && -f $config ]]; then
     edit "$config" --arg from /etc/ssl/certs/ca-certificates.crt --arg to "$ca" ".process.env |= ($add_env) | $mount"
     # pecl は HTTP/1.0 で取りに行くが、クラウドの出口は 1.1 しか受け付けない
     root=$(jq -r .root.path "$config"); [[ $root == /* ]] || root=$bundle/$root
-    if [[ -f $root$pear ]]; then
+    # イメージ内のリンクをたどってホストのファイルを読まないよう、実体がその場所にあるときだけ扱う
+    if [[ $(realpath -e "$root$pear" 2>/dev/null) == "$(realpath -e "$root")$pear" ]]; then
         sed 's|HTTP/1\.0\\r\\n|HTTP/1.1\\r\\n|' "$root$pear" > "$bundle/Downloader.php"
         edit "$config" --arg from "$bundle/Downloader.php" --arg to "$pear" "$mount"
     fi
