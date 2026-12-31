@@ -28,6 +28,11 @@ git clone --depth 1 https://github.com/ing-chiba/claude-cloud ~/claude-cloud && 
 
 許可する通信先に `dl.static-php.dev` と、転送先の `files.static-php.dev` を足す。Git アクセスを選択したリポジトリに制限すると、このリポジトリも取れなくなる。
 
+`codex exec --cloud` で起動すると、次の 2 つを依頼文に書く必要がある。
+
+- `~/.codex/AGENTS.md` を最初に読むこと。自動では読まれない
+- 失敗したコマンドは権限の承認を申請すること。読み取り専用で始まり、`dev` もそのままでは動かない
+
 ## 外から持ってきたスキル
 
 どちらも MIT License。
