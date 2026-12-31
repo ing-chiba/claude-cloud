@@ -1,13 +1,14 @@
 # claude-cloud
 
-Claude のクラウド環境で共通に使う準備。
+Claude と Codex のクラウド環境で共通に使う準備。
 
 | ファイル | 中身 |
 | --- | --- |
 | `setup.sh` | ルールとスキルを `~/.claude` に置き、PHP 8.5 と Node 24 で動かす `dev` コマンドを作る |
+| `codex.sh` | Codex 用。ルールを `~/.codex`、スキルを `~/.agents/skills` に置き、PHP 8.5 と `dev` コマンドを入れる |
 | `home/` | 配るルールとスキル。直接は直さず、手元の `~/.claude` を直して `./sync` で作り直す |
 
-## 環境の Setup script
+## Claude の Setup script
 
 ```sh
 #!/bin/bash
@@ -17,6 +18,15 @@ exit 0
 ```
 
 環境の保存は約 2 日で切れ、そのとき push 済みの変更が入る。すぐ入れたいときは、Setup script を書き換えて保存する。
+
+## Codex の Install script
+
+```sh
+rm -rf ~/claude-cloud
+git clone --depth 1 https://github.com/ing-chiba/claude-cloud ~/claude-cloud && bash ~/claude-cloud/codex.sh
+```
+
+許可する通信先に `dl.static-php.dev` を足す。
 
 ## 外から持ってきたスキル
 
