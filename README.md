@@ -26,7 +26,7 @@ rm -rf ~/claude-cloud
 git clone --depth 1 https://github.com/ing-chiba/claude-cloud ~/claude-cloud && bash ~/claude-cloud/codex.sh
 ```
 
-許可する通信先に `dl.static-php.dev` を足す。
+許可する通信先に `dl.static-php.dev` と、転送先の `files.static-php.dev` を足す。Git アクセスを選択したリポジトリに制限すると、このリポジトリも取れなくなる。
 
 ## 外から持ってきたスキル
 
