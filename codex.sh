@@ -2,7 +2,7 @@
 # Codex のクラウドは管理者権限が無く、Docker の保存も容量を食うので、PHP は 1 ファイルの配布物を使う
 set -euo pipefail
 src=$(cd "$(dirname "$0")" && pwd)
-mkdir -p ~/.codex ~/.agents/skills ~/.local/bin
+mkdir -p ~/.codex ~/.agents/skills ~/.local/bin ~/.cache
 cp "$src/home/CLAUDE.md" ~/.codex/AGENTS.md
 cp -R "$src/home/skills/." ~/.agents/skills/
 
@@ -30,6 +30,15 @@ cd "$cwd"; exec "$@"
 CMD
 chmod +x ~/.local/bin/dev
 
-curl -fsSL https://dl.static-php.dev/static-php-cli/bulk/php-8.5.8-cli-linux-x86_64.tar.gz | tar -xz -C ~/.local/bin php
-curl -fsSL https://github.com/composer/composer/releases/latest/download/composer.phar -o ~/.local/bin/composer
-chmod +x ~/.local/bin/php ~/.local/bin/composer
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+fetch() {   # fetch <URL> <SHA-256> <保存名>
+    curl -fsSL "$1" -o "$tmp/$3"
+    echo "$2  $tmp/$3" | sha256sum -c - >&2
+}
+fetch https://dl.static-php.dev/static-php-cli/bulk/php-8.5.8-cli-linux-x86_64.tar.gz \
+    bfaa12e0f6f5788259bc20d0d3f08e1e851bce7f05d43e38fb77041e12a32663 php.tar.gz
+fetch https://github.com/composer/composer/releases/download/2.11.4/composer.phar \
+    564e8ef1c09f08d3e3244b652e61379ee5153a8ea014debce0490ac9f81ec8de composer
+tar -xzf "$tmp/php.tar.gz" -C ~/.local/bin php
+install -m 755 "$tmp/composer" ~/.local/bin/composer
+chmod +x ~/.local/bin/php
