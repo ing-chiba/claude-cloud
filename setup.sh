@@ -18,7 +18,7 @@ docker image inspect dev >/dev/null 2>&1 || docker build --network host -t dev -
 FROM ubuntu:26.04
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     git unzip php8.5-cli php8.5-bcmath php8.5-curl php8.5-gd php8.5-intl php8.5-mbstring \
-    php8.5-mysql php8.5-sqlite3 php8.5-xml php8.5-zip && rm -rf /var/lib/apt/lists/*
+    php8.5-mysql php8.5-pgsql php8.5-sqlite3 php8.5-xml php8.5-zip && rm -rf /var/lib/apt/lists/*
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/
 COPY --from=node:24-slim /usr/local/bin/node /usr/local/bin/
 COPY --from=node:24-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
