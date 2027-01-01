@@ -1,0 +1,38 @@
+#!/bin/bash
+# クラウドの通信は独自の CA で署名されるので、全コンテナにホストの CA を渡す。
+# Docker の設定では build と exec に渡せないため、runc を包む
+set -euo pipefail
+ca=/usr/local/share/ca-certificates/host-ca.crt
+pear=/usr/local/lib/php/PEAR/Downloader.php
+
+edit() {
+    jq --arg ca "$ca" --arg bundle "$bundle" --arg pear "$pear" '
+        def add_ca: ["SSL_CERT_FILE", "CURL_CA_BUNDLE", "GIT_SSL_CAINFO", "NODE_EXTRA_CA_CERTS"] | map(. + "=" + $ca);
+        def file($from; $to): {source: $from, destination: $to, type: "bind", options: ["rbind", "ro"]};
+        '"$2" "$1" > "$1.new"
+    mv "$1.new" "$1"
+}
+
+bundle= process=
+for ((i = 1; i < $#; i++)); do
+    next=$((i + 1))
+    case ${!i} in
+        --bundle) bundle=${!next} ;;
+        --process) process=${!next} ;;
+    esac
+done
+
+if [[ $process ]]; then
+    edit "$process" '.env = add_ca + .env'
+elif [[ $bundle ]]; then
+    edit "$bundle/config.json" '.process.env = add_ca + .process.env | .mounts += [file("/etc/ssl/certs/ca-certificates.crt"; $ca)]'
+
+    # pecl は HTTP/1.0 で取りに行くが、クラウドの出口は 1.1 しか受け付けない。
+    # イメージ内のリンクからホストのファイルを読まないよう、実体がその場所にあるときだけ直す
+    root=$(cd "$bundle" && realpath "$(jq -r .root.path config.json)")
+    if [[ -f $root$pear && $(realpath "$root$pear") == "$root$pear" ]]; then
+        sed 's|HTTP/1\.0\\r\\n|HTTP/1.1\\r\\n|' "$root$pear" > "$bundle/Downloader.php"
+        edit "$bundle/config.json" '.mounts += [file($bundle + "/Downloader.php"; $pear)]'
+    fi
+fi
+exec /usr/bin/runc "$@"

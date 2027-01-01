@@ -1,12 +1,13 @@
 # claude-cloud
 
-Claude と Codex のクラウド環境で共通に使う準備。
+Claude と Codex のクラウド環境の準備。言語や DB は入れず、各リポジトリの compose で動かす。
 
 | ファイル | 中身 |
 | --- | --- |
-| `setup.sh` | ルールとスキルを `~/.claude` に置き、クラウドの証明書を全コンテナに渡す。PHP や Node は入れず、各リポジトリの compose で動かす |
-| `codex.sh` | Codex 用。管理者権限が無く Docker を使えないので、ルールを `~/.codex`、スキルを `~/.agents/skills` に置き、PHP 8.5 と `dev` コマンドを入れる |
-| `home/` | 配るルールとスキル。直接は直さず、手元の `~/.claude` を直して `./sync` で作り直す |
+| `home/` | ルールとスキル。`CLAUDE.md` は手元の `~/.claude/CLAUDE.md` から `./sync` で作る |
+| `setup.sh` | Claude 用。`home/` を `~/.claude` に置き、`runc` を入れる |
+| `runc` | クラウドの証明書を全コンテナに渡す |
+| `codex.sh` | Codex 用。管理者権限が無く Docker を使えないので、PHP 8.5 と `dev` コマンドを入れる |
 
 ## Claude の Setup script
 
@@ -17,7 +18,7 @@ git clone --depth 1 https://github.com/ing-chiba/claude-cloud /opt/claude-cloud 
 exit 0
 ```
 
-環境の保存は約 2 日で切れ、そのとき push 済みの変更が入る。すぐ入れたいときは、Setup script を書き換えて保存する。
+push した変更は、環境の保存が切れる約 2 日後に入る。すぐ入れるには、Setup script を書き換えて保存する。
 
 ## Codex の Install script
 
@@ -26,12 +27,11 @@ rm -rf ~/claude-cloud
 git clone --depth 1 https://github.com/ing-chiba/claude-cloud ~/claude-cloud && bash ~/claude-cloud/codex.sh
 ```
 
-許可する通信先に `dl.static-php.dev` と、転送先の `files.static-php.dev` を足す。Git アクセスを選択したリポジトリに制限すると、このリポジトリも取れなくなる。
-
-`codex exec --cloud` で起動すると、次の 2 つを依頼文に書く必要がある。
-
-- `~/.codex/AGENTS.md` を最初に読むこと。自動では読まれない
-- 失敗したコマンドは権限の承認を申請すること。読み取り専用で始まり、`dev` もそのままでは動かない
+- 通信先に `dl.static-php.dev` と、転送先の `files.static-php.dev` を許可する
+- Git アクセスを選択したリポジトリに制限すると、このリポジトリも取れなくなる
+- `codex exec --cloud` の依頼文には次の 2 つを書く
+  - `~/.codex/AGENTS.md` を最初に読む。自動では読まれない
+  - 失敗したコマンドは権限の承認を申請する。読み取り専用で始まり、`dev` もそのままでは動かない
 
 ## 外から持ってきたスキル
 
